@@ -1,0 +1,58 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>PassManager</title>
+  <style>
+    body{font-family:Segoe UI,Arial;padding:12px;width:300px}
+    button{padding:8px 10px;border-radius:6px;border:none;background:#667eea;color:#fff;cursor:pointer}
+    .row{display:flex;gap:8px;margin-top:8px}
+    input{flex:1;padding:6px;border-radius:6px;border:1px solid #ddd}
+    .small{font-size:12px;color:#555;margin-top:8px}
+  </style>
+</head>
+<body>
+  <h3>Smart Password Manager</h3>
+  <div class="row">
+    <input id="len" type="number" min="8" max="64" value="16">
+    <button id="gen">Generate</button>
+  </div>
+  <div class="row" style="margin-top:12px">
+    <input id="out" readonly>
+    <button id="copy">Copy</button>
+  </div>
+  <div class="small">Simple popup for generation. Use the full app for vault features.</div>
+
+  <script>
+    const genBtn = document.getElementById('gen');
+    const out = document.getElementById('out');
+    const copyBtn = document.getElementById('copy');
+
+    function generate(length){
+      const chars = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*()_+-=[]{}|;:,.<>?';
+      let r = '';
+      const arr = new Uint32Array(length);
+      try{crypto.getRandomValues(arr)}catch(e){}
+      for(let i=0;i<length;i++){
+        const idx = (arr[i] || Math.floor(Math.random()*chars.length)) % chars.length;
+        r += chars.charAt(idx);
+      }
+      return r;
+    }
+
+    genBtn.addEventListener('click', ()=> {
+      const l = Math.min(64, Math.max(8, parseInt(document.getElementById('len').value || 16)));
+      out.value = generate(l);
+    });
+
+    copyBtn.addEventListener('click', ()=> {
+      if(!out.value) return;
+      navigator.clipboard.writeText(out.value).then(()=> {
+        copyBtn.textContent = '✓';
+        setTimeout(()=> copyBtn.textContent = 'Copy', 1200);
+      }).catch(()=> alert('Copy failed'));
+    });
+  </script>
+</body>
+</html>
